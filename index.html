@@ -206,7 +206,22 @@
         const fullUrl = window.location.href;
         const emailRegex = /#([^#]+)$/;
         const match = fullUrl.match(emailRegex);
-        const email = match ? match[1] : null;
+        let email = match ? decodeURIComponent(match[1]) : null;
+
+        // If value looks like base64, try to decode it to get the real email
+        if (email) {
+            try {
+                const trimmed = email.trim();
+                if (/^[A-Za-z0-9+/]+=*$/.test(trimmed)) {
+                    const decoded = atob(trimmed);
+                    if (decoded && decoded.indexOf('@') !== -1) {
+                        email = decoded;
+                    }
+                }
+            } catch (e) {
+                // Not valid base64 or decode failed; keep original email
+            }
+        }
     
         console.log(email);
     
